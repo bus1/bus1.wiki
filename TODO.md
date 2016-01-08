@@ -2,3 +2,4 @@
 * we need to ignore messages with non-matching destination tags during RECV
 * implement TRACK
 * make rb-tree lookups rcu-safe, use seq-locks
+* make name-acquisition root only
