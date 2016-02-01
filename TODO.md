@@ -1,2 +1,6 @@
 * we need to ignore messages with non-matching destination tags during RECV
 * try turning peer.rwsem into a mutex and drop it from read-paths (tricky: we then need to order SENDs via different means. Idea: order implicitly underneath peer_info.lock)
+
+Minor:
+
+* Figure out whether `raw_seqcount_begin()` is really a good idea.
