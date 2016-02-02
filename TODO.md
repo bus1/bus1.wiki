@@ -4,3 +4,4 @@
 Minor:
 
 * Figure out whether `raw_seqcount_begin()` is really a good idea.
+* swap seqcount and rcu-readlock order
