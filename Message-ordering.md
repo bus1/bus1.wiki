@@ -6,7 +6,7 @@ This document sets out what requirements we place on the message ordering in bus
 
 From the point of view of userspace, one may think of the message ordering being determined as if the whole system had one global lock, ensuring that only one message transaction took place at any given time. With only the one small quirk that completing sending a message does not ensure it is ready to be received, there may be a small delay. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition.
 
-The behaviour of the system may be summarized in three concepts: /consistency/, /causality/ and /locality/.
+The behaviour of the system may be summarized in three concepts: _consistency_, _causality_ and _locality_.
 
 ### Consistency
 
