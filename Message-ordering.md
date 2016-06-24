@@ -1,47 +1,61 @@
-An IPC system should be predictable and should not introduce any ambiguities into the system. In particular, the order in which messages are delivered should be well-defined and should make intuitive sense without knowing the internals of the system. An IPC system should also be performant and scalable, which may be at odds with predictability.
+An IPC system should be predictable and should not introduce any ambiguities of its own. In particular, the order in which messages are delivered should be well-defined and should make intuitive sense without knowing the internals of the system. At the same time, an IPC system should also be performant and scalable.
 
-This document sets out what requirements we place on the message ordering in bus1, and outlines how they are implemented.
+This page sets out what requirements we place on the message ordering in _bus1_, and outlines (in simplified terms) how the message transaction logic is implemented. Focus is placed on making the basic ideas understandable, rather than precision. For a more technical explanation see the comments (and the code!) in the sources.
 
 ## Behavior
 
-From the point of view of userspace, one may think of the message ordering being determined as if the whole system had one global lock, ensuring that only one message transaction took place at any given time. With only the one small quirk that completing sending a message does not ensure it is ready to be received, there may be a small delay. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition.
+From the point of view of userspace, one may think of the message ordering being determined as if the whole system had one global lock, ensuring that only one message transaction took place at any given time. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition. Note, however, that this intuition only helps with understanding the _order_ of deliver, but no guarantees are made about the _time_ of deliver. In particular, there may be a (a small and bounded) delay between a message has been sent and when it is ready to be received.
 
-The behaviour of the system may be summarized in three concepts: _consistency_, _causality_ and _locality_.
+The behaviour of the system may be summarized in three concepts: _consistency_, _causality_, and _locality_.
 
 ### Consistency
 
-The bus should not introduce any ambiguity which may lead different peers to observe the system in different ways. In particular, the order of multicast messages must be consistent. If two peers multicast one message each, then any two peers receiving both messages must always receive them in the same order.
+The bus should not introduce any ambiguity which may lead different peers to observe the state of the system in different ways. In particular, the order of multicast messages must be consistent: If two peers multicast one message each, then any two peers receiving both messages must be guaranteed to receive them in the same order.
 
 ### Causality
 
-If one event happens before another (in the sense of Lamport), then that should be reflected in the order of messages. For instance: if the sending of one message completes before the sending of another starts, then they should be ordered accordingly. Or if a message is received before another is sent, they should be ordered accordingly. Due to the possibility of side-channel communication, this rule should apply even across peers. I.e., if one peer finishes sending one message before another starts, the former may send a side-chennal signal to the latter causing the latter to send the message, so it is important that also this ordering is respected.
+The bus must not introduce any effects that contradicts causality. That means that if the sending or receiving of a message _may_ have caused the sending of another message (by whatever means), then the messages must always be ordered accordingly. In other words, it must not be possible to receive the cause before the effect. For more on this topic, the _happens before_ relation as defined by Lamport is instructive reading.
+
+It is worth noting that whilst the only order we are interested in is the order of message deliver, we still take side-channel communication into account for the purposes of causality. In particular, an event on one peer may cause an event on another by having the first event trigger a signal (outside the control or the knowledge of the bus) to be sent to the other peer and hence trigger the second event.
 
 ### Locality
 
-No global synchronization. Each queue has a set of operations, each of which are considered to be atomic (protected by a per-queue lock) and each of which may at most have a cost of `O(log(n))` in the number of queued messages, but that is the only synchronization taking place. No queue lock is held for anything other than queue operations, and no queue lock is held under another.
+The bus must not rely on any global synchronization. No restriction should be placed on the scalability of the system. Rather we design the system with the expectation to have to deal with virtually unlimited parallelism in the future. The cost of this is a somewhat more complex system with a somewhat higher (though still modest) overhead in the uncontended case.
+
+In particular, each queue implements a set of operations, each of which are considered to be atomic (protected by a per-queue lock) and each of which may have a cost of at most _O(log(n))_ in the length of the queue. This is the only locking or other synchronization taking place, no queue lock is held for anything more than one queue operation and no queue lock is held under another.
 
 ## Implementation
 
-Naively, one could imagine queues simply being implemented as FIFOs. Though without some sort of synchronization, that contradicts our requirements. For instance:
+Naively, one could imagine queues simply being implemented as FIFOs. Though without some sort of synchronization, that contradicts our requirements. For instance, the both consistency and causality may be violated as follows:
 
 * the delivery of one multicast could "overtake" the delivery of another (even if the destination peers were visited in the same order) and hence inverting the order of the messages different peers observe; and
-* one queue may receive one instance of a multicast message and successfully send a reaction to it to a third peer, before that peer receives its instance of the original multicast message.
+* one queue may receive one instance of a multicast message and successfully send a reaction to it to a third queue, before that queue receives its instance of the original multicast message.
 
-Instead of basing the message order on the order of delivery, it is based on 'timestamps' stamped on each message. In this way, a total order is implemented on all messages, allowing them to be compared independently of the order of delivery.
+Instead of basing the message order on the order of delivery, it is based on assigning a "timestamp" to each message, and the relative order of two messages are determined by simply comparing their timestamps. The rest of this page is dedicated to how we figure out what timestamp a given message should be assigned.
 
-The idea is based on Lamport clocks (though adopted for multicast). The scheme is unlikely to be unique, though we did not yet find anything in the literature precisely matching the semantics we want (any references would be welcome).
+It is worth pointing out that whilst timestamps gives a total order on all messages (allowing any two messages to be compared, even if they have no relation to each other), we only guarantee that their semantics makes sense in order to order the messages on a given queue. In particular, it is perfectly possible that a message received before another has still has a higher timestamp, as long as there is no interaction between the two transactions. Timestamps are never exposed to userspace.
+
+The idea is based on Lamport clocks (though adopted for multicast), and whilst this particular scheme is unlikely to be unique, we did not yet find anything in the literature precisely matching the semantics we want (pointers to references would be welcome).
 
 ### Timestamps
 
-Each queue has a local clock, which can be fast-forwarded to be synchronized with other clocks (though never rewinded), and which may be ticked to advance and assign a locally unique timestamp to an event.
+Each queue has a local clock, which is just a simple counter. The clock is monotonically increasing, i.e., it cannot be rewinded.
 
-When a message is sent, the clock on the local queue is ticked, and the resulting timestamp (which is unique for the sending queue) is stamped on the sent message. Based on this, the order of any two messages received on a queue may be determined by first comparing their timestamps, and if they happen to coincide (the timestamps are only guaranteed to be unique per-sender), the total order is ensured by secondarily ordering the messages by their sender (the pointer to the queue taken as an unsigned integer, but this could be any unique and stable per-sender number).
+When a message is sent, the clock on the local queue is _ticked_ which increases the value of the counter and returns the new value, called a _timestamp_. The timestamp is guaranteed to be unique for the local clock. I.e., as the clock is never rewinded, and ticking it advances the counter we know that the result timestamp returned by two ticks of the same clock must be different and the latter strictly greater than the former.
+
+The timestamp obtained from the sending clock is combined with a unique identification for the clock (currently the pointer to the queue, but could be any globally unique number), and the result is stamped on the message being sent.
+
+The order of messages are now determined by first comparing the timestamps. If the timestamps coincides (which is possible in case the messages originate at different queues), then it must mean (as will be seen below) that there is no possible causal relationship between the messages, so their order can be taken to be arbitrary. However, we still want to ensure consistency, so to resolve this ambiguity, the per-queue number is used to determine the order of the messages.
 
 ### Synchronizing the clocks
 
 Ticking the clock of the sending queue ensures that messages sent from the same queue are ordered accordingly. However, we also need that a message sent from a queue after a message received on that queue, should be ordered against each other correctly as well.
 
-In order to achieve this, after obtaining the timestamp for the message from the sending queue, all the receiving queues are synchronized, by fast-forwarding their clocks to the timestamp in question (in case they are behind) before queueing the messages. This ensures that any timestamp acquired from a clock, after a message has been queued on the associated queue is guaranteed to be higher than the timestamp of the message in question.
+In order to achieve this, all clocks involved in a message transaction must be _synchronized_.  Synchronizing a clock to a given timestamp means that the clock is fast-forwarded to the given timestamp if it is behind, and nothing is done otherwise.
+
+# HIC SUNT LEONES
+
+fast-after obtaining the timestamp for the message from the sending queue, all the receiving queues are synchronized, by fast-forwarding their clocks to the timestamp in question (in case they are behind) before queueing the messages. This ensures that any timestamp acquired from a clock, after a message has been queued on the associated queue is guaranteed to be higher than the timestamp of the message in question.
 
 Note that it is crucial to first synchronize all the clocks, before starting to queue messages, as otherwise there could be side-channel communication between the destinations causing the receipt of a message instance on one queue to cause the sending of a message on another of the destination queues with a lower timestamp than the incoming message.
 
