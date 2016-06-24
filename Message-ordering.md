@@ -26,7 +26,7 @@ In particular, each queue implements a set of operations, each of which are cons
 
 ## Implementation
 
-Naively, one could imagine queues simply being implemented as FIFOs. Though without some sort of synchronization, that contradicts our requirements. For instance, the both consistency and causality may be violated as follows:
+Naively, one could imagine queues simply being implemented as FIFOs. Though without some sort of synchronization, that contradicts our requirements. For instance, both consistency and causality may be violated as follows:
 
 * the delivery of one multicast could "overtake" the delivery of another (even if the destination peers were visited in the same order) and hence inverting the order of the messages different peers observe; and
 * one queue may receive one instance of a multicast message and successfully send a reaction to it to a third queue, before that queue receives its instance of the original multicast message.
@@ -51,28 +51,36 @@ The order of messages are now determined by first comparing the timestamps. If t
 
 Ticking the clock of the sending queue ensures that messages sent from the same queue are ordered accordingly. However, we also need that a message sent from a queue after a message received on that queue, should be ordered against each other correctly as well.
 
-In order to achieve this, all clocks involved in a message transaction must be _synchronized_.  Synchronizing a clock to a given timestamp means that the clock is fast-forwarded to the given timestamp if it is behind, and nothing is done otherwise.
+In order to achieve this, all clocks involved in a message transaction must be _synchronized_ with the timestamp of the message before queueing the message. Synchronizing a clock with a given timestamp is a noop if the clock is ahead of the timestamp, otherwise the clock is fast-forwarded to match the timestamp.
 
-# HIC SUNT LEONES
+Synchronizing the clocks ensures that any timestamp acquired from a clock is greater than the timestamps of all the messages on the queue, ensuring that causality between received and and sent messages is respected.
 
-fast-after obtaining the timestamp for the message from the sending queue, all the receiving queues are synchronized, by fast-forwarding their clocks to the timestamp in question (in case they are behind) before queueing the messages. This ensures that any timestamp acquired from a clock, after a message has been queued on the associated queue is guaranteed to be higher than the timestamp of the message in question.
-
-Note that it is crucial to first synchronize all the clocks, before starting to queue messages, as otherwise there could be side-channel communication between the destinations causing the receipt of a message instance on one queue to cause the sending of a message on another of the destination queues with a lower timestamp than the incoming message.
+Note that it is crucial to first synchronize all the clocks before starting to queue the messages of a given transaction. Otherwise, a message could be dequeued on one queue and cause a side-channel signal to be sent triggering the sending of a message on another queue involved in the initial transaction, before that queue has been synced with the timestamp of the transaction.
 
 ### Blocking the queue
 
-Knowing how to order messages is only sufficient if you know you have all the relevant messages to compare. When dequeuing a message, the one with the lowest timestamp should be dequeued first, but without any further synchronization, it may be that there are other messages with even lower timestamps in-flight that are yet to arrive at the queue, so waiting a bit would give a different result.
+Knowing how to compare two messages, is only sufficient to decide when a message can be dequeued if you know you have all the relevant messages to compare. When dequeuing a message, the one with the lowest timestamp should be dequeued first, but without any further synchronization it may be that there are other messages with even lower timestamps that are yet to arrive at the queue.
 
-This problem is solved by allowing the queue to be "blocked" at a certain timestamp. There may be any number of blocks in place and the effect is that no message can be dequeued if it is preceded by a block. Before obtaining the timestamp for a message, we go through all the destination queues and blocks them at their current timestamp and collect the maximum of all the timestamps. The sending queue is then synchronized to this maximum timestamp before being ticked. Once the message is queued the corresponding block is removed.
+This problem is solved by allowing a "block" to be installed at a given timestamp. There may be any number of blocks in place and the effect is that no message can be dequeued if it is preceded by a block. Before obtaining the timestamp of a message, we go through all the destination queues and block them at their current timestamp and collect the maximum of all these timestamps. The sending queue is then synchronized to the maximum timestamp before being ticked. Once a message is queued the corresponding block is removed from the queue.
 
 As any block is placed after all messages already on the queue, and any message is placed after its corresponding block, we know that if a message is not preceded by any block, it is not possible that any future queued message has a lower timestamp. It therefore follows that if the first message on a queue is not blocked, it is ready to be dequeued.
 
 ### Algorithm
 
-Bringing it all together, the algorithm works as follows:
+In short, the algorithm works as follows:
 
- * place a block on each of the destination queues, and collect the maximum of their current timestamps;
+ * place a block on each of the destination queues, and compute the maximum of their current timestamps;
  * synchronize the sending queue to this timestamp;
  * tick the sending queue and assign this timestamp to the message being sent;
  * synchronize each of the receiving clocks to the message's timestamp;
  * queue the message on each destination queue and remove the corresponding block.
+
+### Computational Complexity
+
+The cost of a message transaction is _O(n log(m))_, where _n_ is the number of destinations and _m_ is the maximum length of the receiving queues.
+
+### Optimizations
+
+Without affecting the complexity, there are a couple of optimizations one could employ.
+
+Any messages with timestamps between a block and the corresponding message are blocked unnecessarily. It therefore would be desirable to minimize this window, by blocking at a timestamp as close to the corresponding message timestamp as possible. So rather than blocking the queues at their current timestamp, their clocks should first be synchronized with the best estimate we have of what the final timestamp wil be.
