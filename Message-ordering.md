@@ -86,3 +86,21 @@ Without affecting the complexity, there are a couple of optimizations one could 
 Any messages with timestamps between a block and the corresponding message are blocked unnecessarily. It therefore would be desirable to minimize this window, by blocking at a timestamp as close to the corresponding message timestamp as possible. So rather than blocking the queues at their current timestamp, their clocks should first be synchronized with the best estimate we have of what the final timestamp wil be.
 
 Moreover, it is not necessary to block the destination queue in case of unicast messages, but that requires a bit more thought.
+
+## Other events
+
+As there is no synchronization between peers apart from the mechanism of local clocks outlined above, the notion of something "happening before" something else across different peers must always be expressed in terms of clocks and timestamps (cf. Lamping).
+
+The bus employs a system of _nodes_ and _handles_, which are essentially references to nodes. Nodes may be destroyed by their owner, even though there are still handles referencing the node. The behaviour of the system may be different based on an event happening before or after a node has been destroyed, so deciding when a node destruction takes place must be done in terms of timestamps and clocks.
+
+When a node is destroyed, a timestamp is acquired from the queue of the owning peer and assigned as the _destruction timestamp_ of the node. This is what messages may order against if they need to.
+
+### Destination nodes
+
+A message sent to a node should succeed if the node is valid, and fail if it has been destroyed. When a message is sent to a node, and the node has a destruction timestamp assigned, the message should be ordered against this timestamp, and if it is ordered before it should be delievered, and if it is ordered after it should not.
+
+### Passed handles
+
+A handle passed along with a message, should be successfully installed in the receiver if it its underlying node is still valid at the time of reception, and it should fail otherwise. Again, the destruction timestamp of the node is used: if the destruction is ordered before the message containing the handle, then the handle should be considered invalid, otherwise it should be considered valid.
+
+One way to consider this is that if a peer has received the destruction notification about a given handle, it should not be possible to receive the handle again later. And the other way around, if a handle to a node in the process of being destroyed is passed along, that would not cause any problems as long as the required destruction notification is guaranteed to arrive after the message to correctly clean things up.
