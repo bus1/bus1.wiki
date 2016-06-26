@@ -1,10 +1,10 @@
 An IPC mechanism should be predictable and should not introduce any ambiguities. In particular, the order in which messages are delivered should be well-defined and should make intuitive sense without knowing the internals of the system. Ideally without sacrificing performance nor scalability.
 
-This page sets out what requirements we place on the message ordering in _bus1_, and outlines (in simplified terms) how the message transaction logic is implemented. For a more technical explanation see the comments in the sources.
+This page sets out what requirements we place on the order of messages in _bus1_, and outlines (in simplified terms) how the message transaction logic is implemented. For a more technical explanation see the comments in the sources.
 
 ## Behavior
 
-Seen from userspace, one may think of the message ordering being determined as if the whole system had one global lock, ensuring that only one message transaction could take place at any given time. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition. Note, however, that this intuition only explains the _order_ of deliver, but not the _time_ of deliver. In particular, there may be a (small and bounded) delay between a message has been sent and it being ready to be received.
+Seen from userspace, one may think of messages being ordered as if the whole system had one global lock, ensuring that only one message transaction could take place at any given time. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition. Note, however, that this intuition only explains the _order_ of deliver, but not the _time_ of deliver. In particular, there may be a (small and bounded) delay between a message has been sent and it being ready to be received.
 
 The behaviour of the system may be summarized in three concepts: _consistency_, _causality_, and _locality_.
 
@@ -31,7 +31,7 @@ Naively, one could imagine queues simply being implemented as FIFOs. Though with
 * the delivery of one multicast could "overtake" the delivery of another (even if the destination peers were visited in the same order) and hence inverting the order in which different peers receive messages; and
 * one queue may receive one instance of a multicast message and successfully send a reaction to it to a second queue, before that queue receives its instance of the original multicast message.
 
-Instead of basing the message order on the order of delivery, it is based on assigning a _timestamp_ to each message, and the relative order of two messages are determined by simply comparing their timestamps. The rest of this page is dedicated to determining what timestamp a given message should be assigned.
+Instead of basing the order of messages on the order of delivery, it is based on assigning a _timestamp_ to each message, and the relative order of two messages are determined by simply comparing their timestamps. The rest of this page is dedicated to determining what timestamp a given message should be assigned.
 
 It is worth pointing out that whilst timestamps give a total order on all messages (allowing any two messages to be compared, even if they have no relation to each other), we only guarantee that their semantics makes sense for the purposes of ordering messages on a given queue. In particular, it is perfectly possible that a message received before another is sent has still has a greater timestamp, as long as there is no interaction between the two transactions. The concept of timestamps is an implementation detail which is not exposed to userspace.
 
