@@ -1,22 +1,22 @@
-An IPC mechanism should be predictable and should not introduce any ambiguities. In particular, the order in which messages are delivered should be well-defined and should make intuitive sense without knowing the internals of the system. Ideally without sacrificing performance nor scalability.
+A design consideration when creating _bus1_ was to create a IPC mechanism that was predictable and which did not introduce any ambiguities not already present in the system. In particular, the order in which messages are delivered should be well-defined and should make intuitive sense, ideally without sacrificing performance nor scalability.
 
 This page sets out what requirements we place on the order of messages in _bus1_, and outlines (in simplified terms) how the message transaction logic is implemented. For a more technical explanation see the comments in the sources.
 
 ## Behavior
 
-Seen from userspace, one may think of messages being ordered as if the whole system had one global lock, ensuring that only one message transaction could take place at any given time. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition. Note, however, that this intuition only explains the _order_ of deliver, but not the _time_ of deliver. In particular, there may be a (small and bounded) delay between a message has been sent and it being ready to be received.
+Seen from userspace, one may think of messages being ordered as if the whole system had one global lock, ensuring that only one message transaction could take place at any given time. In practice, there is no global lock, nor any global synchronization of any kind, but it may still be a helpful intuition. Note, however, that this intuition only explains the _order_ of deliver, but not the _time_ of deliver. In particular, there may be a (small and bounded) delay between a message having been sent and it being ready to be received.
 
-The behaviour of the system may be summarized in three concepts: _consistency_, _causality_, and _locality_.
+The desired behaviour of the system may be summarized in three concepts: _consistency_, _causality_, and _locality_.
 
 ### Consistency
 
-The bus should not introduce any ambiguity which may lead different peers to observe the state of the system in different ways. In particular, the order of multicast messages must be consistent: If two peers multicast one message each, then any two peers receiving both messages must be guaranteed to receive them in the same order.
+The bus must not introduce any ambiguity which may lead different peers to observe the state of the system in different ways. In particular, the order of multicast messages must be consistent: If two peers multicast one message each, then any two peers receiving both messages must be guaranteed to receive them in the same order.
 
 ### Causality
 
-The bus must not introduce any effects that contradicts causality: If the sending or receiving of a message _may_ have caused the sending of another message (by whatever means), then the messages must always be ordered accordingly. In other words, it must not be possible to "receive the effect before the cause". For more on this topic, see Lamport _happens before_ relation.
+The bus must respect causality: If the sending or receiving of a message _may_ have caused the sending of another message (by whatever means), then the messages must always be ordered accordingly. In other words, it must not be possible to "receive the effect before the cause". For more on this topic, see Lamport's _happens before_ relation.
 
-It is worth noting that whilst the only order we are interested in is the order of message deliver, we still take side-channel communication into account for the purposes of causality. In particular, an event on one peer may cause an event on another by having the first event trigger a signal (outside the control and knowledge of the bus) to be sent to the other peer and hence trigger the second event.
+It is worth noting that whilst the only order we are interested in is the order of message deliver, we still take side-channel communication into account for the purposes of causality. In particular, an event on one peer may cause a message being sent from another by having the first event trigger a signal (outside the control and knowledge of the bus) to be sent to the other peer and hence trigger the sending of the message.
 
 ### Locality
 
