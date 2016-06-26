@@ -14,7 +14,7 @@ The bus should not introduce any ambiguity which may lead different peers to obs
 
 ### Causality
 
-The bus must not introduce any effects that contradicts causality: If the sending or receiving of a message _may_ have caused the sending of another message (by whatever means), then the messages must always be ordered accordingly. In other words, it must not be possible to "receive the effect before the cause". For more on this topic, see Lampings _happens before_ relation.
+The bus must not introduce any effects that contradicts causality: If the sending or receiving of a message _may_ have caused the sending of another message (by whatever means), then the messages must always be ordered accordingly. In other words, it must not be possible to "receive the effect before the cause". For more on this topic, see Lamport _happens before_ relation.
 
 It is worth noting that whilst the only order we are interested in is the order of message deliver, we still take side-channel communication into account for the purposes of causality. In particular, an event on one peer may cause an event on another by having the first event trigger a signal (outside the control and knowledge of the bus) to be sent to the other peer and hence trigger the second event.
 
@@ -89,7 +89,7 @@ Moreover, it is not necessary to block the destination queue in case of unicast 
 
 ## Other events
 
-As there is no synchronization between peers apart from the mechanism of local clocks outlined above, the notion of something "happening before" something else across different peers must always be expressed in terms of clocks and timestamps (cf. Lamping).
+As there is no synchronization between peers apart from the mechanism of local clocks outlined above, the notion of something "happening before" something else across different peers must always be expressed in terms of clocks and timestamps (cf. Lamport).
 
 The bus employs a system of _nodes_ and _handles_, which are essentially references to nodes. Nodes may be destroyed by their owner, even though there are still handles referencing the node. The behaviour of the system may be different based on an event happening before or after a node has been destroyed, so deciding when a node destruction takes place must be done in terms of timestamps and clocks.
 
