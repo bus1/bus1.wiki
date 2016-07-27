@@ -25,3 +25,17 @@ The number of handles are accounted, but with a twist. When a message is in-flig
 ### File descriptors
 
 Only the number of in-flight file descriptors are accounted, and once they are received the regular file descriptor accounting takes over. This means that it is possible for a message to be sent, but that receiving it will fail due to no more file descriptors being available.
+
+## Per sender quotas
+
+As in-flight messages are accounted on the receiver, quotas must be applied to avoid any set of senders consuming all the resources of a receiver. The available resources are divided among the sending users by the quota logic outlined below.
+
+## Per receiver quotas
+
+If a given peer does not dequeue its incoming messages (fast enough) it may end up pinning the whole quota of the sending user. To avoid this, the quota of a sending user is again divided up among the receiving peers using the same quota logic described below.
+
+## Quota logic
+
+The two kinds of quotas outlined above are both of the same kind and are implemented in the same way. A given amount of resources are to be dynamically divided among an unbounded number of consumers. We cannot know up-front how many consumers will request resources, nor how much each of them will require. We have to decide for a given request whether or not to grant it, without exhausting the resources too eagerly (ending up having to limit some consumers too much in the future) and without denying requests too eagerly and hence leaving too much of the available resources unused.
+
+The resources are divided up as follows: for any given request, the resources available to the consumer making the request is taken to be half of the resources not currently consumed by anybody else.
