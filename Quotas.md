@@ -32,7 +32,7 @@ As in-flight messages are accounted on the receiver, quotas must be applied to a
 
 ## Per receiver quotas
 
-If a given peer does not dequeue its incoming messages (fast enough) it may end up pinning the whole quota of the sending user. To avoid this, the quota of a sending user is again divided up among the receiving peers using the same quota logic described below.
+If a given peer does not dequeue its incoming messages (fast enough) it may end up pinning the whole quota of the sending user. To avoid this, the quota of a sending user is again divided up among the receiving peers of the receiving user using the same quota logic described below.
 
 ## Quota logic
 
