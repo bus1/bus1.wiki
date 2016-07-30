@@ -8,6 +8,7 @@
 * init fds to -1
 * allow sending (to) BUS1_HANDLE_INVALID
 * fix `n_dropped`
+* allow -1 in `HANDLE_TRANSFER`
 
 ### Features:
 * implement monitors
