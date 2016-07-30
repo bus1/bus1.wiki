@@ -6,6 +6,7 @@
 * `BUS1_RECV_FLAG_INSTALL_FDS`
 * unmanaged nodes
 * init fds to -1
+* allow sending (to) BUS1_HANDLE_INVALID
 
 ### Features:
 * implement monitors
