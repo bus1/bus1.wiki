@@ -5,6 +5,7 @@
 * module parameters: user limits
 * `BUS1_RECV_FLAG_INSTALL_FDS`
 * unmanaged nodes
+* init fds to -1
 
 ### Features:
 * implement monitors
