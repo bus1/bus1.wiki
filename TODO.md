@@ -7,6 +7,7 @@
 * unmanaged nodes
 * init fds to -1
 * allow sending (to) BUS1_HANDLE_INVALID
+* fix `n_dropped`
 
 ### Features:
 * implement monitors
