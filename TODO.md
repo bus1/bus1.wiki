@@ -1,8 +1,10 @@
 ### Fixes:
-* commit quotas on RECV
+* commit handle-quotas on RECV
 * let shmem deal with slice allocation, make pool size limit optional
-* refcount messages and simplify flush/peek/dequeue accordingly
 * truncate pages
+* module parameters: user limits
+* `BUS1_RECV_FLAG_INSTALL_FDS`
+* unmanaged nodes
 
 ### Features:
 * implement monitors
