@@ -4,6 +4,7 @@
 * `dest_import()` 'leaks' node if `dest_export()` fails with `EFAULT`
 * `BUS1_WARN_ON()`
 * make `bus-client` pool management dynamic
+* `bus1_message_pin/unpin`
 
 ### Features:
 * implement monitors
