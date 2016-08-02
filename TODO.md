@@ -1,6 +1,7 @@
 ### Fixes:
 * let shmem deal with slice allocation, make pool size limit optional
 * `TRANSFER_HANDLE` should work on live nodes without userref
+* don't publish a userref on node creation
 * `dest_import()` 'leaks' node if `dest_export()` fails with `EFAULT`
 * `BUS1_WARN_ON()`
 * make `bus-client` pool management dynamic
