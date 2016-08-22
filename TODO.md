@@ -1,5 +1,4 @@
 ### Fixes:
-* handle the case of transferring a handle that already exists
 * `dest_import()` 'leaks' node if `dest_export()` fails with `EFAULT`
 * `bus1_message_pin/unpin`
 
