@@ -3,9 +3,10 @@
 * `bus1_message_pin/unpin`
 
 ### Features:
-* implement monitors
-* atomic destruction of multiple nodes (and handles?)
-* truncate pages
-* figure out `n_dropped`
-* unmanaged nodes
+* allow instant node destruction
 * make `bus-client` pool management dynamic
+* figure out `n_dropped`
+* atomic destruction of multiple nodes (and handles?)
+* unmanaged nodes
+* implement monitors
+* truncate pages
