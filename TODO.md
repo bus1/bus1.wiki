@@ -6,6 +6,7 @@
 * transfer secctx
 * transfer cgroup
 * make secctxt and cgroup transfer opt-in (by the receiver)
+* make per-peer resource limits configurable
 * allow instant node destruction
 * make `bus-client` pool management dynamic
 * figure out `n_dropped`
