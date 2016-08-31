@@ -3,6 +3,9 @@
 * `bus1_message_pin/unpin`
 
 ### Features:
+* transfer secctx
+* transfer cgroup
+* make secctxt and cgroup transfer opt-in (by the receiver)
 * allow instant node destruction
 * make `bus-client` pool management dynamic
 * figure out `n_dropped`
