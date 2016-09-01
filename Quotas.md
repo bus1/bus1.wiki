@@ -1,4 +1,4 @@
-All kernel resources consumed by userspcae, must be accounted and limited in some way. In _bus1_, all resources are accounted per user. This page outlines how the resource accounting and quotas work and what the rationale is.
+All kernel resources consumed by userspace, must be accounted and limited in some way. In _bus1_, all resources are accounted per user. This page outlines how the resource accounting and quotas work and what the rationale is.
 
 The quota logic is designed in such a way as to the extent possible stay out of the way and not be triggered unless something is really wrong. Like the out-of-memory killer it should be thought of as a last-resort and not something that should ever be hit during regular operation.
 
