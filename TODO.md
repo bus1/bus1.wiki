@@ -3,7 +3,6 @@
 * `bus1_message_pin/unpin`
 
 ### Features:
-* transfer cgroup
 * make secctxt and cgroup transfer opt-in (by the receiver)
 * make per-peer resource limits configurable
 * allow instant node destruction; flushing the queue of any ID-destined messages
