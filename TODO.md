@@ -1,6 +1,7 @@
 ### Fixes:
 * `dest_import()` 'leaks' node if `dest_export()` fails with `EFAULT`
 * `bus1_message_pin/unpin`
+* limit number of destinations to handle-maximum
 
 ### Features:
 * make secctxt transfer opt-in (by the receiver)
