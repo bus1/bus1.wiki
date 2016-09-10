@@ -1,7 +1,6 @@
 ### Fixes:
 * `dest_import()` 'leaks' node if `dest_export()` fails with `EFAULT`
 * `bus1_message_pin/unpin`
-* add `max_offset` to `RECV`, describing the highest offset that user-space can access
 
 ### Features:
 * make per-peer resource limits configurable
