@@ -6,7 +6,7 @@
 * active
 * pool
 * queue
-* main.[ch] (without unused defines) peer.[ch] (without ioctls and reset)
+* main.[ch], but without unused defines, peer.[ch], but without ioctls and reset
 * handle ioctls and the parts of handle.[ch] necessary
 * send+recv (without auxiliary handles) and message.[ch] and transaction.[ch]
 * notifications
