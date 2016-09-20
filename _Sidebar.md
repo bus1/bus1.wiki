@@ -5,13 +5,17 @@
 * [Consistency](Message-ordering#consistency)
 * [Causality](Message-ordering#causality)
 * [Locality](Message-ordering#locality)
-* [](Message-ordering#implementation)
-* [](Message-ordering#timestamps)
-* [](Message-ordering#synchronizing-the-clocks)
-* [](Message-ordering#blocking-the-queue)
-* [](Message-ordering#algorithm)
-* [](Message-ordering#computational-complexity)
-* [](Message-ordering#optimizations)
-* [](Message-ordering#other-events)
-* [](Message-ordering#destination-nodes)
-* [](Message-ordering#passed-handles)
+* [Implementation](Message-ordering#implementation)
+* [Timestamps](Message-ordering#timestamps)
+* [Synchronizing the Clocks](Message-ordering#synchronizing-the-clocks)
+* [Blocking the Queue](Message-ordering#blocking-the-queue)
+* [Alogrithm](Message-ordering#algorithm)
+* [Computational Complexity](Message-ordering#computational-complexity)
+* [Optimizations](Message-ordering#optimizations)
+* [Other Events](Message-ordering#other-events)
+* [Destination Nodes](Message-ordering#destination-nodes)
+* [Passed Handles](Message-ordering#passed-handles)
+
+**[[Quotas]]**
+
+**[[TODO]]**
