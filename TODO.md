@@ -1,5 +1,6 @@
 ### Fixes:
-* none
+* Check for O_RDWR on all ioctls.
+* invert FDs of HANDLE_TRANSFER?
 
 ### RFC:
 * buildsys
