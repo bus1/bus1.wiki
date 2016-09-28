@@ -22,6 +22,7 @@
 * allow instant node destruction; flushing the queue of any ID-destined messages
 
 ### Future
+* UDS context manager that distributes handles
 * truncate pages
 * transport some sort of cgroup id
 * implement monitors
