@@ -27,3 +27,4 @@
 * truncate pages
 * transport some sort of cgroup id
 * implement monitors
+* add `bus1_queue_group` and make multicast-commit atomic
