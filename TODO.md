@@ -28,3 +28,4 @@
 * transport some sort of cgroup id
 * implement monitors
 * add `bus1_queue_group` and make multicast-commit atomic
+* provide `POLLIN` in `key` parameter of wake-up, to optimize epoll
