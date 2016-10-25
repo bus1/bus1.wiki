@@ -9,11 +9,12 @@
 ### RFC:
 * buildsys
 * active
+* flist
 * pool
 * queue
-* main.[ch], but without unused defines, peer.[ch], but without ioctls and reset
+* main.[ch] and peer.[ch], but without ioctls and reset
 * handle ioctls and the parts of handle.[ch] necessary
-* send+recv (without auxiliary handles) and message.[ch] and transaction.[ch]
+* send+recv (without auxiliary handles) and message.[ch] and tx.[ch]
 * notifications
 * auxiliary handles
 * users and quotas
