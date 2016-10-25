@@ -30,3 +30,4 @@
 * add `bus1_queue_group` and make multicast-commit atomic
 * provide `POLLIN` in `key` parameter of wake-up, to optimize epoll
 * add freelist cache with pool-slices
+* investigate a `payload_type` tag for messages
