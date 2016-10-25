@@ -35,3 +35,4 @@
 * provide `POLLIN` in `key` parameter of wake-up, to optimize epoll
 * make pool work with embedded slices, rather than allocating them
 * investigate a `payload_type` tag for messages
+* support `O_NONBLOCK`
