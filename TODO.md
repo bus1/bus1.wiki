@@ -2,6 +2,10 @@
 * Check for O_RDWR on all ioctls.
 * invert FDs of HANDLE_TRANSFER?
 
+### Before RFC:
+* fix sparse?
+* document bus1_queue and bus1_queue_node structs
+
 ### RFC:
 * buildsys
 * active
