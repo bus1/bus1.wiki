@@ -1,7 +1,7 @@
 ### Fixes:
 * Check for O_RDWR on all ioctls.
 * invert FDs of HANDLE_TRANSFER?
-* Verify size of `BUS1_FLIST_BATCH` matches kmalloc slice sized. 511 looks like an obvious choice (see comment by PeterZ)
+* Verify size of `BUS1_FLIST_BATCH` matches kmalloc slice sized. 511 looks like an obvious choice (see [comment][511] by PeterZ)
 
 ### Before RFC:
 * fix sparse?
@@ -38,3 +38,5 @@
 * make pool work with embedded slices, rather than allocating them
 * investigate a `payload_type` tag for messages
 * support `O_NONBLOCK`
+
+[511]: http://lkml.iu.edu/hypermail/linux/kernel/1610.3/03563.html
