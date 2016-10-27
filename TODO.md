@@ -1,6 +1,7 @@
 ### Fixes:
 * Check for O_RDWR on all ioctls.
 * invert FDs of HANDLE_TRANSFER?
+* Verify size of `BUS1_FLIST_BATCH` matches kmalloc slice sized. 511 looks like an obvious choice (see comment by PeterZ)
 
 ### Before RFC:
 * fix sparse?
