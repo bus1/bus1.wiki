@@ -4,7 +4,6 @@
 * Verify size of `BUS1_FLIST_BATCH` matches kmalloc slice sized. 511 looks like an obvious choice (see [comment][511] by PeterZ)
 
 ### Before RFC:
-* fix sparse?
 * document bus1_queue and bus1_queue_node structs
 
 ### RFC:
